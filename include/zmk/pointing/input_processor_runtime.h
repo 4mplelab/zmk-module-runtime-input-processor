@@ -441,6 +441,13 @@ int zmk_input_processor_runtime_set_inertia_normal_max_output(
 int zmk_input_processor_runtime_set_inertia_notifications(const struct device *dev, bool enabled);
 
 #if IS_ENABLED(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_TEST)
+/** @brief Test-only: whether a processor with this active-layers mask works on the layers now. */
+bool zmk_input_processor_runtime_test_active_for_layers(uint32_t active_layers_mask);
+
+/** @brief Test-only: turn a layer on or off as the processor's temp-layer (auto mouse layer). */
+int zmk_input_processor_runtime_test_hold_temp_layer(const struct device *dev, uint8_t layer,
+                                                     bool on);
+
 /** @brief Test-only: apply a v1 blob from main. */
 int zmk_input_processor_runtime_test_apply_legacy_v1(const struct device *dev);
 

@@ -81,6 +81,7 @@ static int input_processor_state_changed_listener(const zmk_event_t *eh) {
     info->temp_layer_activation_delay_ms = ev->config.temp_layer_activation_delay_ms;
     info->temp_layer_deactivation_delay_ms = ev->config.temp_layer_deactivation_delay_ms;
     info->active_layers = ev->config.active_layers;
+    info->active_layers_top = IS_ENABLED(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP);
     info->axis_snap_mode = ev->config.axis_snap_mode;
     info->axis_snap_threshold = ev->config.axis_snap_threshold;
     info->axis_snap_timeout_ms = ev->config.axis_snap_timeout_ms;

@@ -344,6 +344,7 @@ static int handle_get_input_processor(const cormoran_rip_GetInputProcessorReques
     result.processor.temp_layer_activation_delay_ms = config.temp_layer_activation_delay_ms;
     result.processor.temp_layer_deactivation_delay_ms = config.temp_layer_deactivation_delay_ms;
     result.processor.active_layers = config.active_layers;
+    result.processor.active_layers_top = IS_ENABLED(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP);
     result.processor.axis_snap_mode = (cormoran_rip_AxisSnapMode)config.axis_snap_mode;
     result.processor.axis_snap_threshold = config.axis_snap_threshold;
     result.processor.axis_snap_timeout_ms = config.axis_snap_timeout_ms;

@@ -378,6 +378,12 @@ The web interface provides two ways to configure active layers:
 - `0x00000001`: Active only on layer 0
 - `0x00000003`: Active on layers 0 and 1
 - `0x0000000F`: Active on layers 0-3
+
+**Matching the layer the keymap is on (`CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP`):**
+
+By default the processor is active while *any* selected layer is on. The default layer is always on, so selecting it makes the processor active on every layer.
+
+With `CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP=y` the processor is active only while the highest active layer (the one the keys use) is selected. A layer turned on by a runtime processor's temp-layer (auto mouse layer) is skipped unless it is selected itself, so a scroll processor on the default layer keeps scrolling while another trackball's auto mouse layer is on. `InputProcessorInfo.active_layers_top` tells clients which rule the firmware uses.
 - `0xFFFFFFFF`: Active on all 32 layers
 
 **Behavior:**

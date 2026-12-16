@@ -13,6 +13,9 @@ if(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR)
 
     if(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_TEST)
         target_sources(app PRIVATE src/test/rip_settings_test.c)
+        if(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP)
+            target_sources(app PRIVATE src/test/rip_active_layers_test.c)
+        endif()
     endif()
 
     # This is enabled only by the Renode test snippet. Keeping the transport

@@ -27,6 +27,20 @@ config ZMK_RUNTIME_INPUT_PROCESSOR_INERTIA_REVERSE_EXIT_MAX
     range 1 65535
     default 12
 
+config ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP
+    bool "Active layers follow the layer the keymap is on"
+    help
+      By default a processor with active-layers works while any of those
+      layers is on. As the default layer is always on, choosing it makes the
+      processor work on every layer.
+
+      With this option the processor works only while the highest active
+      layer (the one whose bindings the keys use) is one of active-layers.
+      A layer turned on by a runtime processor's temp-layer (auto mouse
+      layer) is skipped unless it is itself one of active-layers, so a scroll
+      processor on the default layer keeps scrolling while the other
+      trackball's auto mouse layer is on.
+
 config ZMK_RUNTIME_INPUT_PROCESSOR_STUDIO_RPC
     bool "Enable runtime input processor custom Studio RPC"
     depends on ZMK_STUDIO

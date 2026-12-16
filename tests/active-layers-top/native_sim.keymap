@@ -1,0 +1,10 @@
+#include "../test.dtsi"
+
+/* A third layer (index 2): the auto mouse layer of rip_active_layers_test.c. */
+/ {
+	keymap {
+		mouse_layer {
+			bindings = <&trans &trans &trans &trans>;
+		};
+	};
+};

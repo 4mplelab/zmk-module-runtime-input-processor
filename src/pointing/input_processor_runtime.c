@@ -282,11 +282,33 @@ static int code_idx(uint16_t code, const uint16_t *list, size_t len) {
     return -ENODEV;
 }
 
+#if IS_ENABLED(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP)
+static bool temp_layer_holds(zmk_keymap_layer_id_t layer_id);
+#endif
+
 static bool is_processor_active_for_current_layers(uint32_t active_layers_mask) {
     // If mask is 0, processor is active for all layers
     if (active_layers_mask == 0) {
         return true;
     }
+
+#if IS_ENABLED(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP)
+    // The highest active layer decides, skipping an auto mouse layer that is not in the mask.
+    for (int layer_idx = ZMK_KEYMAP_LAYERS_LEN - 1; layer_idx >= 0; layer_idx--) {
+        zmk_keymap_layer_id_t layer_id = zmk_keymap_layer_index_to_id(layer_idx);
+        if (layer_id == ZMK_KEYMAP_LAYER_ID_INVAL || !zmk_keymap_layer_active(layer_id)) {
+            continue;
+        }
+        bool in_mask = layer_idx < 32 && (active_layers_mask & BIT(layer_idx));
+        if (in_mask) {
+            return true;
+        }
+        if (!temp_layer_holds(layer_id)) {
+            return false;
+        }
+    }
+    return false;
+#endif
 
     // Check only the layers that are set in the bitmask
     // This is more efficient than checking all layers
@@ -1826,6 +1848,18 @@ static const size_t runtime_processors_count = 0;
 
 #endif
 
+#if IS_ENABLED(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP)
+static bool temp_layer_holds(zmk_keymap_layer_id_t layer_id) {
+    for (size_t i = 0; i < runtime_processors_count; i++) {
+        const struct runtime_processor_data *data = runtime_processors[i]->data;
+        if (data->temp_layer_layer_active && data->temp_layer_layer == layer_id) {
+            return true;
+        }
+    }
+    return false;
+}
+#endif
+
 int zmk_input_processor_runtime_foreach(int (*callback)(const struct device *dev, void *user_data),
                                         void *user_data) {
     for (size_t i = 0; i < runtime_processors_count; i++) {
@@ -1974,6 +2008,21 @@ void zmk_input_processor_runtime_test_apply_persisted_settings(void) {
 #endif // CONFIG_ZMK_CUSTOM_SETTINGS
 
 #if IS_ENABLED(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_TEST)
+bool zmk_input_processor_runtime_test_active_for_layers(uint32_t active_layers_mask) {
+    return is_processor_active_for_current_layers(active_layers_mask);
+}
+
+int zmk_input_processor_runtime_test_hold_temp_layer(const struct device *dev, uint8_t layer,
+                                                     bool on) {
+    struct runtime_processor_data *data = dev->data;
+    int ret = on ? zmk_keymap_layer_activate(layer, false) : zmk_keymap_layer_deactivate(layer, false);
+    if (ret == 0) {
+        data->temp_layer_layer = layer;
+        data->temp_layer_layer_active = on;
+    }
+    return ret;
+}
+
 int zmk_input_processor_runtime_test_inertia_tick(const struct device *dev, int16_t *value) {
     if (!dev || !value) {
         return -EINVAL;
@@ -2217,7 +2266,9 @@ ZMK_SUBSCRIPTION(runtime_processor_position_listener, zmk_position_state_changed
 
 static int runtime_processor_layer_state_changed_listener(const zmk_event_t *eh) {
     const struct zmk_layer_state_changed *ev = as_zmk_layer_state_changed(eh);
-    if (ev == NULL || ev->state) {
+    // A layer turned on can stop a processor too when the highest active layer decides.
+    if (ev == NULL ||
+        (ev->state && !IS_ENABLED(CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_ACTIVE_LAYERS_TOP))) {
         return ZMK_EV_EVENT_BUBBLE;
     }
 
