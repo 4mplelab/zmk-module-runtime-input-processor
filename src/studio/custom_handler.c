@@ -348,6 +348,10 @@ static int handle_get_input_processor(const cormoran_rip_GetInputProcessorReques
     result.processor.axis_snap_mode = (cormoran_rip_AxisSnapMode)config.axis_snap_mode;
     result.processor.axis_snap_threshold = config.axis_snap_threshold;
     result.processor.axis_snap_timeout_ms = config.axis_snap_timeout_ms;
+    // Read back the code mappings too: without them a client always sees them off, and turning
+    // one on again does nothing it can show.
+    result.processor.xy_to_scroll_enabled = config.xy_to_scroll_enabled;
+    result.processor.xy_swap_enabled = config.xy_swap_enabled;
     result.processor.x_invert = config.x_invert;
     result.processor.y_invert = config.y_invert;
     result.processor.inertia_interval_ms = config.inertia_interval_ms;
